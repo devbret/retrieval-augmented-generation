@@ -1,36 +1,20 @@
-import os, hashlib
-from dotenv import load_dotenv
-load_dotenv()
+import os
 
-import posthog
-posthog.disabled = True
-posthog.capture = lambda *args, **kwargs: None
+from ingest.config import (
+    CHROMA_DIR,
+    CHUNK_OVERLAP,
+    CHUNK_SIZE,
+    COLLECTION_NAME,
+    DOCS_DIR,
+    EMBED_MODEL,
+)
+from ingest.hashing import file_id
+from util_text import load_any, split_text, yield_files
 
 import chromadb
 from chromadb.config import Settings
 from sentence_transformers import SentenceTransformer
-from util_text import load_any, split_text, yield_files
 
-CHROMA_DIR = os.getenv("CHROMA_DIR", "./chroma_db")
-EMBED_MODEL = os.getenv("EMBED_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
-COLLECTION_NAME = os.getenv("COLLECTION_NAME", "local_rag")
-CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", "800"))
-CHUNK_OVERLAP = int(os.getenv("CHUNK_OVERLAP", "120"))
-
-DOCS_DIR = "./docs"
-
-def file_id(path: str) -> str:
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for block in iter(lambda: f.read(1 << 20), b""):
-            h.update(block)
-    return h.hexdigest()[:20]
-
-def legacy_file_id(path: str) -> str:
-    h = hashlib.sha256()
-    h.update(os.path.abspath(path).encode())
-    h.update(str(os.path.getmtime(path)).encode())
-    return h.hexdigest()[:20]
 
 def ingest_path(docs_dir: str = DOCS_DIR) -> int:
     os.makedirs(CHROMA_DIR, exist_ok=True)
@@ -87,9 +71,7 @@ def ingest_path(docs_dir: str = DOCS_DIR) -> int:
     print(f"Done. Collection: {COLLECTION_NAME} at {CHROMA_DIR}")
     return len(to_add_texts)
 
+
 def main():
     count = ingest_path(DOCS_DIR)
     print(f"Ingested {count} chunks from {DOCS_DIR}.")
-
-if __name__ == "__main__":
-    main()
