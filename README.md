@@ -76,7 +76,7 @@ All configuration lives in the `.env` file:
 
 - `OLLAMA_BASE_URL`, `OLLAMA_MODEL` and `OLLAMA_NUM_CTX` configure the connection to the language model
 
-Documents can also be indexed from the command line by running `python ingest.py`, which extracts, chunks and embeds everything in `./docs` without the web server running. This is handy for loading a large library before the first launch.
+Documents can also be indexed from the command line by running `python -m ingest`, which extracts, chunks and embeds everything in `./docs` without the web server running. This is handy for loading a large library before the first launch.
 
 And while `Ollama` is the default backend, the server can talk to OpenAI-compatible APIs. T accomplish this set `LLM_BACKEND=openai` in the `.env` file and fill in `OPENAI_BASE_URL`, `OPENAI_API_KEY` and `OPENAI_MODEL`. This works with self-hosted servers such as `llama.cpp`, `vLLM` or `LM Studio`, as well as hosted providers.
 
